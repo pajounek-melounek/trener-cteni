@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c4c">
+<meta name="description" content="Čtení+ – aplikace pro trénink čtení po mozkové příhodě. Kartičky, věty a letištní bannery.">
+<title>Čtení+ | Trénink čtení</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap');
+
+:root{
+  --ink:#18302f; --muted:#657471; --teal:#0f4c4c; --teal-2:#176565; --teal-soft:#e6f0ed;
+  --cream:#f7f3ea; --sand:#efe4cf; --paper:#fffdf8; --line:#dedbd1;
+  --coral:#d86a4a; --amber:#e5a842; --white:#fff;
+  --radius:24px; --shadow:0 18px 50px rgba(24,48,47,.09);
+  --font:'DM Sans',system-ui,sans-serif; --serif:'Fraunces',Georgia,serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body.large-text{font-size:19px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+.app-header{height:82px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 clamp(18px,5vw,72px);background:rgba(247,243,234,.92);backdrop-filter:blur(14px);position:sticky;top:0;z-index:40;border-bottom:1px solid rgba(222,219,209,.7)}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);flex-shrink:0}
+.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--teal);color:var(--cream);font-family:var(--serif);font-size:21px}
+.brand-copy{display:flex;flex-direction:column;line-height:1.05}
+.brand-copy strong{font-size:23px;letter-spacing:-.5px}
+.brand-copy strong span,.app-footer span span{color:var(--coral)}
+.brand-copy small{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-top:4px}
+.main-nav{display:flex;align-items:center;gap:6px;background:#ece8de;padding:5px;border-radius:16px}
+.nav-btn{border:0;background:transparent;color:#596a67;padding:10px 17px;border-radius:12px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.nav-btn svg{width:19px;height:19px}
+.nav-btn.active{background:var(--paper);color:var(--teal);box-shadow:0 3px 12px rgba(24,48,47,.08)}
+.icon-btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+main{min-height:calc(100vh - 160px)}
+.screen{display:none;padding:clamp(26px,5vw,66px) clamp(18px,5vw,72px) 80px;max-width:1380px;margin:0 auto}
+.screen.active{display:block;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:50px;min-height:530px;padding:20px 0 46px}
+.eyebrow,.overline{text-transform:uppercase;letter-spacing:1.7px;font-size:11px;font-weight:700;color:var(--coral)}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(42px,5.4vw,76px);line-height:1.04;letter-spacing:-2px;margin:18px 0 22px}
+.hero h1 em{font-style:italic;color:var(--teal-2)}
+.hero p{font-size:clamp(17px,1.5vw,20px);color:var(--muted);max-width:570px;margin:0}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.btn{border:0;border-radius:14px;padding:14px 21px;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:700;font-size:15px;text-decoration:none;transition:transform .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn svg{width:19px;height:19px}
+.btn-primary{background:var(--teal);color:var(--white);box-shadow:0 9px 22px rgba(15,76,76,.18)}
+.btn-primary:hover{background:var(--teal-2)}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-dark{background:var(--ink);color:var(--white)}
+.btn-soft{background:var(--teal-soft);color:var(--teal)}
+.btn-small{min-height:40px;padding:9px 14px;font-size:14px;border-radius:11px}
+.hero-visual{position:relative;min-height:420px;display:grid;place-items:center}
+.floating-card{position:absolute;border-radius:28px}
+.card-back{width:310px;height:360px;background:var(--sand);transform:rotate(8deg) translate(28px,10px);border:1px solid #e1d2b8}
+.card-front{width:320px;height:380px;background:var(--paper);box-shadow:0 30px 70px rgba(24,48,47,.16);transform:rotate(-3deg);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:36px;border:1px solid #ece7db;text-align:center}
+.mini-label{font-size:10px;letter-spacing:1.8px;color:var(--muted);font-weight:700}
+.card-front strong{font-family:var(--serif);font-size:50px;font-weight:500;margin:30px 0;letter-spacing:-1.5px}
+.mini-line{width:34px;height:2px;background:var(--coral);margin-bottom:22px}
+.card-front small{color:var(--muted);font-size:13px}
+.floating-badge{position:absolute;right:0;bottom:22px;background:var(--teal);color:var(--cream);border-radius:50%;width:105px;height:105px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.35;transform:rotate(6deg);box-shadow:var(--shadow)}
+.floating-badge span{font-family:var(--serif);font-size:28px;display:block}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border:1px solid var(--line);border-radius:21px;overflow:hidden;margin-bottom:58px}
+.stat{padding:24px 30px;border-right:1px solid var(--line);display:flex;align-items:baseline;gap:9px}
+.stat:last-child{border:0}
+.stat strong{font-family:var(--serif);font-size:31px;font-weight:500}
+.stat span{color:var(--muted);font-size:14px}
+.stat-accent{background:var(--teal-soft)}
+.stat-accent strong{color:var(--teal)}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.feature-card{border-radius:var(--radius);padding:35px;display:flex;flex-direction:column;justify-content:space-between;min-height:330px;position:relative;overflow:hidden}
+.feature-teal{background:var(--teal);color:var(--cream)}
+.feature-sand{background:var(--sand)}
+.feature-icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.12);margin-bottom:40px}
+.feature-sand .feature-icon{background:rgba(255,255,255,.5);color:var(--teal)}
+.feature-card .overline{color:var(--amber)}
+.feature-sand .overline{color:var(--coral)}
+.feature-card h2{font-family:var(--serif);font-size:clamp(28px,3vw,39px);font-weight:500;line-height:1.1;margin:8px 0 11px;letter-spacing:-.7px}
+.feature-card p{max-width:470px;margin:0;opacity:.8;font-size:16px}
+.text-link{border:0;background:none;color:inherit;display:flex;align-items:center;gap:7px;padding:0;font-weight:700;margin-top:30px;justify-content:flex-start;font-size:15px}
+.text-link svg{width:19px;height:19px;transition:transform .2s}
+.text-link:hover svg{transform:translateX(4px)}
+.how-section{padding:85px 0 20px}
+.section-heading.left{max-width:600px;margin-bottom:35px}
+.section-heading h2,.page-heading h1{font-family:var(--serif);font-weight:500;letter-spacing:-1.2px;margin:7px 0 0;line-height:1.08}
+.section-heading h2{font-size:46px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.step{border-top:1px solid var(--line);padding-top:22px}
+.step span{color:var(--coral);font-weight:700;font-size:13px}
+.step h3{font-size:19px;margin:10px 0 5px}
+.step p{margin:0;color:var(--muted);font-size:15px}
+.page-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:38px}
+.page-heading h1{font-size:clamp(38px,4.7vw,58px)}
+.page-heading p{color:var(--muted);margin:12px 0 0;max-width:600px}
+.page-heading.compact{align-items:center;margin-bottom:24px}
+.page-heading.compact h1{font-size:clamp(32px,4vw,46px)}
+.sets-grid,.banners-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.set-card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:27px;min-height:235px;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.set-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.set-card-top{display:flex;justify-content:space-between;align-items:start;margin-bottom:20px}
+.set-type{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;background:var(--teal-soft);color:var(--teal);padding:6px 10px;border-radius:20px}
+.set-menu{display:flex;gap:2px}
+.icon-mini{border:0;background:transparent;width:32px;height:32px;border-radius:8px;color:var(--muted);display:grid;place-items:center}
+.icon-mini:hover{background:#f2eee4;color:var(--ink)}
+.icon-mini svg{width:17px;height:17px}
+.set-card h3{font-family:var(--serif);font-size:26px;font-weight:500;letter-spacing:-.4px;margin:0 0 7px;line-height:1.15}
+.set-card p{color:var(--muted);font-size:14px;margin:0}
+.set-card-bottom{margin-top:auto;padding-top:22px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.set-count{font-size:13px;color:var(--muted)}
+.practice-link{border:0;background:var(--teal);color:var(--white);border-radius:11px;min-height:42px;padding:10px 15px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px}
+.practice-link svg{width:16px;height:16px}
+.banner-card{background:var(--ink);color:var(--cream);border-radius:22px;padding:26px;min-height:235px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.banner-card:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,rgba(229,168,66,.18),transparent 50%);pointer-events:none}
+.banner-mini{background:#0b2423;border:1px solid #2d4b49;border-radius:9px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;font-family:monospace;font-size:12px;color:#f3d680;margin-bottom:20px}
+.banner-card h3{font-family:var(--serif);font-size:26px;font-weight:500;margin:0 0 5px}
+.banner-card p{color:#9fb3b0;font-size:14px;margin:0}
+.banner-card .set-card-bottom{border-top:1px solid #33504e;margin-top:20px}
+.banner-card .set-count{color:#9fb3b0}
+.banner-card .icon-mini{color:#9fb3b0}
+.banner-card .icon-mini:hover{background:#274443;color:white}
+.banner-card .practice-link{background:var(--amber);color:var(--ink)}
+.empty-state{text-align:center;border:1px dashed #cfc9bb;border-radius:25px;padding:75px 24px;background:rgba(255,253,248,.5)}
+.empty-icon{width:66px;height:66px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;margin:0 auto 18px}
+.empty-icon svg{width:28px;height:28px}
+.empty-state h2{font-family:var(--serif);font-size:31px;font-weight:500;margin:0 0 6px}
+.empty-state p{color:var(--muted);margin:0 0 23px}
+.back-link{border:0;background:transparent;color:var(--muted);display:flex;align-items:center;gap:7px;margin-bottom:24px;padding:4px 0;font-weight:600;font-size:14px}
+.back-link svg{width:17px;height:17px}
+.editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:28px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:21px;padding:27px;margin-bottom:20px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.field:last-child{margin-bottom:0}
+.field span{font-size:13px;font-weight:700;color:#53635f}
+.field input,.field select,.add-item-form input,.banner-form input{width:100%;background:#fbf9f3;border:1px solid #d9d5c9;border-radius:11px;min-height:50px;padding:11px 14px;color:var(--ink);outline:none;font-size:16px}
+.field input:focus,.field select:focus,.add-item-form input:focus,.banner-form input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,76,76,.1)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px}
+.panel-head h2{font-size:19px;margin:0}
+.panel-head p{font-size:13px;color:var(--muted);margin:2px 0 0}
+.add-item-form{display:flex;gap:9px;margin-bottom:20px}
+.add-item-form input{flex:1}
+.item-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.item-row{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#faf8f2;border:1px solid #e7e2d7;border-radius:12px;padding:13px 13px 13px 17px}
+.item-row span{font-size:16px;word-break:break-word}
+.item-row button{border:0;background:transparent;color:#a9a093;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex-shrink:0}
+.item-row button:hover{background:#fbe9e3;color:var(--coral)}
+.item-row svg{width:17px;height:17px}
+.inline-empty{color:var(--muted);padding:20px 5px;text-align:center;font-size:14px}
+.editor-aside{position:sticky;top:105px}
+.aside-card{background:var(--sand);border-radius:21px;padding:24px;margin-bottom:16px}
+.preview-card{background:var(--paper);border:1px solid #e7dfcf;border-radius:15px;min-height:130px;display:grid;place-items:center;text-align:center;padding:20px;margin:15px 0;font-family:var(--serif);font-size:26px;line-height:1.2}
+.aside-card p,.tip-card p{font-size:13px;color:#52645f;margin:0}
+.tip-card{background:var(--teal-soft);border-radius:18px;padding:22px}
+.tip-card strong{display:block;font-size:13px;text-transform:uppercase;letter-spacing:1.3px;color:var(--teal);margin-bottom:6px}
+.banner-form{display:grid;grid-template-columns:1fr 2.2fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:24px}
+.banner-form .field{margin:0}
+.add-row-btn{height:50px}
+.table-wrap{overflow-x:auto}
+.data-table{width:100%;border-collapse:collapse;min-width:520px}
+.data-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line)}
+.data-table td{padding:12px 10px;border-bottom:1px solid #ebe7dd;font-size:15px}
+.data-table tr:last-child td{border:0}
+.data-table td button{border:0;background:none;color:#a69e91;width:30px;height:30px;border-radius:7px}
+.data-table td button:hover{background:#fbe9e3;color:var(--coral)}
+.app-footer{display:flex;justify-content:space-between;gap:20px;padding:24px clamp(18px,5vw,72px);border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.app-footer span:first-child{font-weight:700;color:var(--ink)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(14,32,31,.55);backdrop-filter:blur(5px);z-index:100;display:grid;place-items:center;padding:20px}
+.modal{background:var(--paper);border-radius:23px;width:min(520px,100%);padding:31px;position:relative;box-shadow:0 30px 90px rgba(0,0,0,.25);animation:modalIn .2s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.modal h2{font-family:var(--serif);font-size:29px;font-weight:500;margin:0 0 7px;letter-spacing:-.5px}
+.modal p{color:var(--muted);font-size:14px;margin:0 0 22px}
+.modal-close{position:absolute;right:16px;top:14px;border:0;background:#f2eee4;color:var(--muted);width:34px;height:34px;border-radius:50%;font-size:22px;line-height:1}
+.modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:24px}
+.modal .btn{flex:0 0 auto}
+.modal .field{margin-bottom:18px}
+.range-row{display:flex;align-items:center;gap:14px;margin:18px 0}
+.range-row input[type=range]{flex:1;accent-color:var(--teal);height:35px}
+.range-row output{font-weight:700;background:var(--teal-soft);color:var(--teal);padding:6px 12px;border-radius:8px;min-width:52px;text-align:center}
+.practice-overlay,.banner-overlay{position:fixed;inset:0;z-index:90;background:var(--teal);display:flex;flex-direction:column;color:var(--white)}
+.practice-overlay:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 0,rgba(255,255,255,.09),transparent 40%);pointer-events:none}
+.practice-top{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(18px,4vw,45px);position:relative;z-index:2}
+.circle-btn{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:white;display:grid;place-items:center}
+.circle-btn:hover{background:rgba(255,255,255,.16)}
+.practice-meta{text-align:center;display:flex;flex-direction:column;line-height:1.25}
+.practice-meta span{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;opacity:.58;font-weight:700}
+.practice-meta strong{font-size:15px;margin-top:4px;font-weight:600}
+.practice-body{flex:1;display:grid;place-items:center;padding:15px 22px;position:relative;z-index:2}
+.practice-card{background:var(--paper);color:var(--ink);border-radius:30px;width:min(820px,100%);min-height:min(430px,52vh);padding:50px clamp(24px,5vw,64px) 35px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 35px 80px rgba(0,0,0,.19);position:relative}
+.card-kicker{font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:700;margin-bottom:25px}
+.practice-word{font-family:var(--serif);font-size:clamp(40px,7vw,86px);font-weight:500;line-height:1.08;letter-spacing:-1.5px;max-width:100%;overflow-wrap:anywhere;padding:10px 0 20px}
+.practice-word.long{font-size:clamp(28px,4.5vw,54px);line-height:1.2}
+.timer-track{width:70%;max-width:370px;height:4px;background:#e6e1d5;border-radius:5px;overflow:hidden;margin-top:8px}
+.timer-fill{height:100%;width:100%;background:var(--coral);border-radius:5px}
+.timer-label{font-size:12px;color:var(--muted);margin-top:11px}
+.practice-bottom{display:flex;justify-content:center;gap:12px;padding:14px clamp(18px,4vw,45px) 30px;position:relative;z-index:2}
+.btn-outline-light{border:1px solid rgba(255,255,255,.35);background:transparent;color:white}
+.btn-outline-light:disabled{opacity:.3;cursor:default;transform:none}
+.btn-light{background:var(--paper);color:var(--teal)}
+.practice-paused{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);background:var(--amber);color:var(--ink);font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:13px 24px;border-radius:12px;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.17)}
+.practice-summary{text-align:center;color:var(--ink);background:var(--paper);border-radius:26px;padding:50px;max-width:520px;margin:auto}
+.practice-summary .big-check{width:75px;height:75px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;margin:0 auto 20px}
+.practice-summary .big-check svg{width:35px;height:35px;stroke-width:2.3}
+.practice-summary h2{font-family:var(--serif);font-size:40px;font-weight:500;margin:0 0 7px}
+.practice-summary p{color:var(--muted);margin:0 0 24px}
+.summary-stats{display:flex;justify-content:center;gap:30px;margin-bottom:28px}
+.summary-stats strong{font-family:var(--serif);font-size:30px;display:block}
+.summary-stats span{color:var(--muted);font-size:12px}
+.banner-overlay{background:#071d1c}
+.banner-overlay .practice-top.dark{border-bottom:1px solid #1d3b39}
+.airport-board{margin:auto;width:min(1300px,94vw);border-radius:7px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4);border:1px solid #31514e}
+.board-head{display:flex;align-items:center;gap:18px;background:#0f2b29;padding:14px 22px;border-bottom:1px solid #31514e;color:#f6d27a;font-family:monospace;font-size:clamp(16px,2.3vw,23px);letter-spacing:2px;font-weight:700}
+.board-head span:nth-child(2){font-size:.65em;opacity:.55;letter-spacing:2px}
+.board-live{margin-left:auto;font-size:10px!important;display:flex;align-items:center;gap:6px;color:#8fd1a9!important;letter-spacing:1px!important}
+.board-live i{display:block;width:6px;height:6px;border-radius:50%;background:#68d391;box-shadow:0 0 8px #68d391}
+.board-viewport{background:#041110;height:clamp(95px,16vw,150px);position:relative;overflow:hidden;display:flex;align-items:center}
+.board-viewport:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,17,16,.9),transparent 4%,transparent 96%,rgba(4,17,16,.9));pointer-events:none}
+.board-track{display:flex;align-items:center;white-space:nowrap;will-change:transform;padding-left:100%}
+.board-item{display:inline-flex;align-items:center;gap:clamp(22px,3vw,46px);padding:0 clamp(25px,4vw,60px);font-family:monospace;color:#ffd86b;font-size:clamp(22px,3.6vw,43px);letter-spacing:.5px}
+.board-time{color:#fff6d6}
+.board-dest{min-width:220px}
+.board-label{font-size:.52em;color:#8caeaa;letter-spacing:1.2px;display:flex;flex-direction:column;line-height:1.3}
+.board-label b{font-size:1.55em;color:#f3ce6d;letter-spacing:0}
+.board-sep{color:#c29035;font-size:.7em}
+.board-foot{display:flex;justify-content:space-between;background:#0f2b29;padding:9px 18px;color:#7e9f9a;font-family:monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.banner-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;padding:28px 20px}
+.speed-control{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid #2a4946;border-radius:13px;padding:8px 13px;color:#c3d4d1;font-size:12px;font-weight:700}
+.speed-control input{width:140px;accent-color:var(--amber)}
+.speed-control output{color:var(--amber);min-width:24px}
+.banner-controls .btn{min-height:46px;font-size:13px;padding:10px 16px}
+.banner-table-wrap{margin:0 auto 35px;width:min(1000px,92vw);max-height:230px;overflow:auto;background:#0e2927;border:1px solid #2b4b48;border-radius:10px}
+.banner-table{width:100%;border-collapse:collapse;font-family:monospace;color:#bcd0cd;font-size:14px}
+.banner-table th{position:sticky;top:0;background:#163734;color:#f4cf71;text-align:left;padding:9px 12px;font-size:10px;letter-spacing:1.5px}
+.banner-table td{padding:9px 12px;border-top:1px solid #24413f}
+.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);background:var(--ink);color:white;padding:12px 20px;border-radius:12px;font-size:14px;z-index:200;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1000px){
+  .hero{grid-template-columns:1fr .8fr;gap:25px}
+  .hero-visual{transform:scale(.88)}
+  .sets-grid,.banners-grid{grid-template-columns:repeat(2,1fr)}
+  .editor-layout{grid-template-columns:1fr}
+  .editor-aside{display:none}
+  .banner-form{grid-template-columns:1fr 2fr 1fr 1fr}
+  .banner-form .add-row-btn{grid-column:1/-1}
+}
+@media(max-width:760px){
+  .app-header{height:70px;padding:0 16px;gap:8px}
+  .brand-copy small{display:none}
+  .brand-copy strong{font-size:20px}
+  .brand-mark{width:37px;height:37px;border-radius:11px;font-size:18px}
+  .main-nav{order:3;position:fixed;bottom:0;left:0;right:0;z-index:60;border-radius:0;justify-content:space-around;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(255,253,248,.96);backdrop-filter:blur(14px);gap:0}
+  .nav-btn{flex-direction:column;gap:3px;font-size:10px;padding:6px 14px;flex:1;border-radius:9px}
+  .nav-btn svg{width:21px;height:21px}
+  .settings-btn{width:40px;height:40px;margin-left:auto}
+  .screen{padding:28px 16px 100px}
+  main{min-height:calc(100vh - 120px)}
+  .app-footer{padding-bottom:95px;flex-direction:column;gap:4px}
+  .hero{display:block;min-height:0;padding:17px 0 28px}
+  .hero h1{font-size:clamp(42px,12vw,58px);margin:14px 0 17px}
+  .hero p{font-size:16px}
+  .hero-actions{margin-top:24px}
+  .hero-actions .btn{flex:1;padding:13px 14px;font-size:14px}
+  .hero-visual{display:none}
+  .stats-row{grid-template-columns:1fr 1fr;margin-bottom:30px;border-radius:17px}
+  .stat{padding:17px 19px;border-bottom:1px solid var(--line)}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(3),.stat:nth-child(4){border-bottom:0}
+  .stat strong{font-size:26px}
+  .stat span{font-size:12px}
+  .home-grid{grid-template-columns:1fr;gap:15px}
+  .feature-card{min-height:290px;padding:28px}
+  .feature-icon{margin-bottom:27px}
+  .how-section{padding-top:55px}
+  .section-heading h2{font-size:35px}
+  .steps{grid-template-columns:1fr;gap:20px}
+  .page-heading{display:block;margin-bottom:26px}
+  .page-heading .btn{margin-top:18px;width:100%}
+  .page-heading h1{font-size:40px}
+  .page-heading p{font-size:15px}
+  .sets-grid,.banners-grid{grid-template-columns:1fr;gap:14px}
+  .set-card,.banner-card{min-height:205px;padding:22px}
+  .set-card h3,.banner-card h3{font-size:24px}
+  .panel{padding:20px 17px;border-radius:17px}
+  .add-item-form{flex-direction:column}
+  .add-item-form .btn{width:100%}
+  .page-heading.compact .btn{margin-top:15px}
+  .banner-form{grid-template-columns:1fr 1fr}
+  .banner-form .wide{grid-column:1/-1}
+  .banner-form .add-row-btn{grid-column:1/-1}
+  .data-table{min-width:470px}
+  .modal{padding:26px 20px;border-radius:19px}
+  .modal-actions{flex-direction:column-reverse}
+  .modal-actions .btn{width:100%}
+  .practice-top{padding:14px 16px}
+  .circle-btn{width:43px;height:43px}
+  .practice-card{min-height:47vh;border-radius:22px;padding:35px 20px 25px}
+  .practice-word{font-size:clamp(37px,10vw,64px)}
+  .practice-bottom{padding:12px 16px calc(20px + env(safe-area-inset-bottom));gap:8px}
+  .practice-bottom .btn{flex:1;font-size:13px;padding:12px 10px}
+  .practice-bottom .btn svg{display:none}
+  .practice-summary{padding:38px 22px}
+  .board-head{padding:10px 12px;gap:8px}
+  .board-item{font-size:clamp(19px,6vw,29px);gap:20px;padding:0 22px}
+  .board-dest{min-width:150px}
+  .board-viewport{height:90px}
+  .banner-controls{padding:20px 14px;gap:9px}
+  .speed-control{width:100%;justify-content:center}
+  .speed-control input{flex:1}
+  .banner-controls .btn{flex:1;font-size:12px}
+  .banner-table-wrap{margin-bottom:20px}
+  .toast{bottom:80px;width:max-content;max-width:90vw;text-align:center}
+}
+@media(max-width:380px){
+  .brand-copy{display:none}
+  .practice-bottom .btn{font-size:12px}
+  .h1{font-size:36px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M7 9h6M7 12h9M5 20h14M8 16v4M16 16v4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5L9 6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L5 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.5 3h5l.5-3a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5a7 7 0 0 0 .1-1z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+</svg>
+
+<header class="app-header">
+  <a class="brand" href="#" data-nav="home" aria-label="Čtení plus, domů">
+    <span class="brand-mark">Č+</span>
+    <span class="brand-copy"><strong>Čtení<span>+</span></strong><small>trénink čtení</small></span>
+  </a>
+  <nav class="main-nav" aria-label="Hlavní navigace">
+    <button class="nav-btn active" data-nav="home"><svg><use href="#i-home"/></svg><span>Domů</span></button>
+    <button class="nav-btn" data-nav="sets"><svg><use href="#i-cards"/></svg><span>Sady</span></button>
+    <button class="nav-btn" data-nav="banners"><svg><use href="#i-board"/></svg><span>Bannery</span></button>
+  </nav>
+  <button class="icon-btn settings-btn" id="openSettings" aria-label="Nastavení"><svg><use href="#i-settings"/></svg></button>
+</header>
+
+<main id="main">
+  <section class="screen active" id="screen-home">
+    <div class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Rehabilitace čtení po mozkové příhodě</span>
+        <h1>Každé slovo znovu.<br><em>Vlastním tempem.</em></h1>
+        <p>Vytvořte si vlastní sady slov a vět. Procvičujte je na kartách v náhodném pořadí nebo trénujte čtení na běžícím informačním banneru.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-nav="sets"><svg><use href="#i-play"/></svg>Začít procvičovat</button>
+          <button class="btn btn-ghost" id="heroNewSet"><svg><use href="#i-plus"/></svg>Nová sada</button>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="floating-card card-back"></div>
+        <div class="floating-card card-front">
+          <span class="mini-label">KARTIČKA 3 / 12</span>
+          <strong>Nádraží</strong>
+          <span class="mini-line"></span>
+          <small>Zobrazí se na 4 sekundy</small>
+        </div>
+        <div class="floating-badge"><span>8</span> dní<br>pravidelně</div>
+      </div>
+    </div>
+
+    <div class="stats-row" aria-label="Přehled">
+      <div class="stat"><strong id="statSets">0</strong><span>sad</span></div>
+      <div class="stat"><strong id="statItems">0</strong><span>pojmů</span></div>
+      <div class="stat"><strong id="statSessions">0</strong><span>procvičení</span></div>
+      <div class="stat stat-accent"><strong id="statSeconds">4</strong><span>s na kartu</span></div>
+    </div>
+
+    <div class="home-grid">
+      <article class="feature-card feature-teal">
+        <div class="feature-icon"><svg><use href="#i-cards"/></svg></div>
+        <div>
+          <span class="overline">Režim kartičky</span>
+          <h2>Slovo jako překvapení</h2>
+          <p>Položky se zobrazují v náhodném pořadí. Nastavte, jak dlouho má karta zůstat na obrazovce.</p>
+        </div>
+        <button class="text-link" data-nav="sets">Vybrat sadu <svg><use href="#i-arrow"/></svg></button>
+      </article>
+      <article class="feature-card feature-sand">
+        <div class="feature-icon"><svg><use href="#i-board"/></svg></div>
+        <div>
+          <span class="overline">Režim banner</span>
+          <h2>Informace, které běží</h2>
+          <p>Trénujte čtení odjezdů, nástupišť a gateů v pohybu – jako na letišti nebo nádraží.</p>
+        </div>
+        <button class="text-link" data-nav="banners">Otevřít bannery <svg><use href="#i-arrow"/></svg></button>
+      </article>
+    </div>
+
+    <section class="how-section">
+      <div class="section-heading left">
+        <span class="eyebrow">Jednoduše ve třech krocích</span>
+        <h2>Jak aplikace funguje</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span>01</span><h3>Vytvořte sadu</h3><p>Přidejte slova, sousloví nebo celé věty, které chcete trénovat.</p></div>
+        <div class="step"><span>02</span><h3>Nastavte tempo</h3><p>Zvolte počet sekund, po které bude karta viditelná.</p></div>
+        <div class="step"><span>03</span><h3>Procvičujte</h3><p>Každé spuštění zamíchá pořadí, aby byla slova vždy překvapením.</p></div>
+      </div>
+    </section>
+  </section>
+
+  <section class="screen" id="screen-sets">
+    <div class="page-heading">
+      <div>
+        <span class="eyebrow">Moje materiály</span>
+        <h1>Sady k procvičování</h1>
+        <p>Slova, sousloví a věty, které si pacient připraví sám nebo s terapeutem.</p>
+      </div>
+      <button class="btn btn-primary" id="newSetBtn"><svg><use href="#i-plus"/></svg>Nová sada</button>
+    </div>
+    <div class="sets-grid" id="setsGrid"></div>
+    <div class="empty-state hidden" id="setsEmpty">
+      <div class="empty-icon"><svg><use href="#i-cards"/></svg></div>
+      <h2>Zatím žádná sada</h2>
+      <p>Vytvořte první sadu slov nebo vět a začněte trénovat.</p>
+      <button class="btn btn-primary" id="emptyNewSet"><svg><use href="#i-plus"/></svg>Vytvořit sadu</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-set-editor">
+    <button class="back-link" data-nav="sets"><svg><use href="#i-back"/></svg>Zpět na sady</button>
+    <div class="editor-layout">
+      <div class="editor-main">
+        <div class="page-heading compact">
+          <div>
+            <span class="eyebrow">Úprava sady</span>
+            <h1 id="editorTitleHeading">Nová sada</h1>
+          </div>
+          <button class="btn btn-primary" id="saveSetBtn"><svg><use href="#i-check"/></svg>Uložit sadu</button>
+        </div>
+        <div class="panel">
+          <label class="field"><span>Název sady</span><input id="setTitle" type="text" maxlength="60" placeholder="Např. Domácí potřeby"></label>
+          <label class="field"><span>Typ obsahu</span>
+            <select id="setType">
+              <option value="Slova">Slova</option>
+              <option value="Sousloví">Sousloví</option>
+              <option value="Věty">Věty</option>
+              <option value="Smíšené">Smíšené</option>
+            </select>
+          </label>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h2>Položky v sadě</h2><p id="itemCountLabel">0 položek</p></div></div>
+          <form class="add-item-form" id="addItemForm">
+            <input id="newItemText" type="text" maxlength="180" placeholder="Napište slovo, sousloví nebo větu…" autocomplete="off" required>
+            <button class="btn btn-dark" type="submit"><svg><use href="#i-plus"/></svg>Přidat</button>
+          </form>
+          <ul class="item-list" id="itemList"></ul>
+          <div class="inline-empty hidden" id="itemsEmpty">Zatím zde nic není. Přidejte první pojem výše.</div>
+        </div>
+      </div>
+      <aside class="editor-aside">
+        <div class="aside-card">
+          <span class="overline">Náhled karty</span>
+          <div class="preview-card"><span id="previewText">Váš pojem</span></div>
+          <p>Card se zobrazí na dobu, kterou nastavíte před každým cvičením.</p>
+        </div>
+        <div class="tip-card"><strong>Tip</strong><p>Pro začátek používejte kratší a konkrétní slova. Později přidejte delší věty.</p></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-banners">
+    <div class="page-heading">
+      <div>
+        <span class="eyebrow">Čtení v čase</span>
+        <h1>Informační bannery</h1>
+        <p>Vytvořte odjezdovou tabuli a nechte text plynout zvolenou rychlostí.</p>
+      </div>
+      <button class="btn btn-primary" id="newBannerBtn"><svg><use href="#i-plus"/></svg>Nový banner</button>
+    </div>
+    <div class="banners-grid" id="bannersGrid"></div>
+    <div class="empty-state hidden" id="bannersEmpty">
+      <div class="empty-icon"><svg><use href="#i-board"/></svg></div>
+      <h2>Zatím žádný banner</h2>
+      <p>Vytvořte tabuli s odjezdy, nástupišti a gatey.</p>
+      <button class="btn btn-primary" id="emptyNewBanner"><svg><use href="#i-plus"/></svg>Vytvořit banner</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-banner-editor">
+    <button class="back-link" data-nav="banners"><svg><use href="#i-back"/></svg>Zpět na bannery</button>
+    <div class="page-heading compact">
+      <div>
+        <span class="eyebrow">Úprava banneru</span>
+        <h1 id="bannerEditorHeading">Nový banner</h1>
+      </div>
+      <button class="btn btn-primary" id="saveBannerBtn"><svg><use href="#i-check"/></svg>Uložit banner</button>
+    </div>
+    <div class="panel">
+      <label class="field"><span>Název banneru</span><input id="bannerTitle" type="text" maxlength="60" placeholder="Např. Vlakové nádraží"></label>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h2>Odjezdové údaje</h2><p id="rowCountLabel">0 řádků</p></div><button class="btn btn-small btn-soft" id="loadBannerExample">Vložit příklad</button></div>
+      <form class="banner-form" id="addRowForm">
+        <label class="field"><span>Čas</span><input id="rowTime" type="text" maxlength="10" placeholder="14:35" required></label>
+        <label class="field wide"><span>Cíl</span><input id="rowDestination" type="text" maxlength="40" placeholder="Brno hlavní nádraží" required></label>
+        <label class="field"><span>Nástupiště</span><input id="rowPlatform" type="text" maxlength="12" placeholder="3"></label>
+        <label class="field"><span>Gate</span><input id="rowGate" type="text" maxlength="12" placeholder="B12"></label>
+        <button class="btn btn-dark add-row-btn" type="submit"><svg><use href="#i-plus"/></svg>Přidat řádek</button>
+      </form>
+      <div class="table-wrap">
+        <table class="data-table"><thead><tr><th>Čas</th><th>Cíl</th><th>Nástupiště</th><th>Gate</th><th></th></tr></thead><tbody id="rowList"></tbody></table>
+      </div>
+      <div class="inline-empty hidden" id="rowsEmpty">Zatím žádné řádky. Přidejte první odjezd výše.</div>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <span>Čtení<span>+</span> · Pomůcka pro trénink čtení</span>
+  <span>Data zůstávají v tomto zařízení.</span>
+</footer>
+
+<div class="modal-backdrop hidden" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="Zavřít">×</button>
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="practice-overlay hidden" id="practiceOverlay" aria-live="polite">
+  <div class="practice-top">
+    <button class="circle-btn" id="exitPractice" aria-label="Ukončit cvičení"><svg><use href="#i-back"/></svg></button>
+    <div class="practice-meta"><span id="practiceSetName">Sada</span><strong id="practiceCounter">1 / 10</strong></div>
+    <button class="circle-btn" id="pausePractice" aria-label="Pozastavit"><svg><use href="#i-pause"/></svg></button>
+  </div>
+  <div class="practice-body" id="practiceBody">
+    <div class="practice-card">
+      <span class="card-kicker">PŘEČTĚTE NAHLAS</span>
+      <div class="practice-word" id="practiceWord">Slovo</div>
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+      <span class="timer-label" id="timerLabel">4 sekundy</span>
+    </div>
+  </div>
+  <div class="practice-bottom" id="practiceBottomDefault">
+    <button class="btn btn-outline-light" id="prevPractice" disabled><svg><use href="#i-back"/></svg>Předchozí</button>
+    <button class="btn btn-light" id="nextPractice">Další pojem<svg><use href="#i-arrow"/></svg></button>
+  </div>
+  <div class="practice-paused hidden" id="pausedBadge">Pozastaveno</div>
+</div>
+
+<div class="banner-overlay hidden" id="bannerOverlay">
+  <div class="practice-top dark">
+    <button class="circle-btn" id="exitBanner" aria-label="Ukončit banner"><svg><use href="#i-back"/></svg></button>
+    <div class="practice-meta"><span id="bannerPracticeName">Banner</span><strong>Čtení v čase</strong></div>
+    <button class="circle-btn" id="pauseBanner" aria-label="Pozastavit"><svg><use href="#i-pause"/></svg></button>
+  </div>
+  <div class="airport-board">
+    <div class="board-head"><span>ODJEZDY</span><span>DEPARTURES</span><span class="board-live"><i></i>LIVE</span></div>
+    <div class="board-viewport" id="boardViewport"><div class="board-track" id="boardTrack"></div></div>
+    <div class="board-foot"><span>Prosím, sledujte informace</span><span id="bannerSpeedLabel">35 px/s</span></div>
+  </div>
+  <div class="banner-controls">
+    <label class="speed-control"><span>Rychlost</span><input type="range" id="bannerSpeed" min="10" max="90" value="35"><output id="speedOutput">35</output></label>
+    <button class="btn btn-outline-light" id="restartBanner"><svg><use href="#i-play"/></svg>Přehrát znovu</button>
+    <button class="btn btn-light" id="showBannerTable">Zobrazit přehled</button>
+  </div>
+  <div class="banner-table-wrap hidden" id="bannerTableWrap"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const STORAGE_KEY = 'cteni-plus-v1';
+
+const seedState = {
+  sets: [
+    { id: 'demo-1', title: 'Domácí potřeby', type: 'Slova', items: [
+      { id: 'w1', text: 'okno' }, { id: 'w2', text: 'klíče' }, { id: 'w3', text: 'talíř' },
+      { id: 'w4', text: 'hrnek' }, { id: 'w5', text: 'ručník' }, { id: 'w6', text: 'židle' },
+      { id: 'w7', text: 'polévka' }, { id: 'w8', text: 'pomeranč' }
+    ]},
+    { id: 'demo-2', title: 'Ranní rutina', type: 'Věty', items: [
+      { id: 'w9', text: 'Dám si snídani.' }, { id: 'w10', text: 'Otevřu okno.' },
+      { id: 'w11', text: 'Uvařím si čaj.' }, { id: 'w12', text: 'Obléknu si bundu.' },
+      { id: 'w13', text: 'Vezmu si léky.' }
+    ]},
+    { id: 'demo-3', title: 'Cesta do obchodu', type: 'Sousloví', items: [
+      { id: 'w14', text: 'autobusové nádraží' }, { id: 'w15', text: 'modrá taška' },
+      { id: 'w16', text: 'hlavní vchod' }, { id: 'w17', text: 'čerstvé pečivo' }
+    ]}
+  ],
+  banners: [
+    { id: 'b1', title: 'Vlakové nádraží', rows: [
+      { id: 'r1', time: '14:35', destination: 'Brno hlavní nádraží', platform: '3', gate: '—' },
+      { id: 'r2', time: '14:48', destination: 'Ostrava hlavní nádraží', platform: '1', gate: '—' },
+      { id: 'r3', time: '15:02', destination: 'Olomouc hlavní nádraží', platform: '4', gate: '—' },
+      { id: 'r4', time: '15:17', destination: 'Praha hlavní nádraží', platform: '2', gate: '—' }
+    ]},
+    { id: 'b2', title: 'Letiště', rows: [
+      { id: 'r5', time: '09:40', destination: 'Londýn Heathrow', platform: '—', gate: 'B12' },
+      { id: 'r6', time: '10:15', destination: 'Paříž Charles de Gaulle', platform: '—', gate: 'A4' },
+      { id: 'r7', time: '11:05', destination: 'Vídeň Schwechat', platform: '—', gate: 'C7' }
+    ]}
+  ],
+  history: [],
+  settings: { seconds: 4, speed: 35, largeText: false }
+};
+
+let state = loadState();
+let currentSet = null;
+let currentBanner = null;
+let practice = null;
+let bannerPlay = null;
+let toastTimer = null;
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+function uid(prefix = 'id') {
+  if (window.crypto && crypto.randomUUID) return prefix + '-' + crypto.randomUUID();
+  return prefix + '-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+}
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.sets) && Array.isArray(parsed.banners)) {
+        return {
+          sets: parsed.sets,
+          banners: parsed.banners,
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          lastOrders: parsed.lastOrders && typeof parsed.lastOrders === 'object' ? parsed.lastOrders : {},
+          settings: { ...seedState.settings, ...(parsed.settings || {}) }
+        };
+      }
+    }
+  } catch (error) {
+    console.warn('Nepodařilo se načíst data.', error);
+  }
+  return JSON.parse(JSON.stringify(seedState));
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    toast('Data se nepodařilo uložit. Zkontrolujte místo v zařízení.');
+  }
+}
+
+function toast(message) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function showScreen(name) {
+  $$('.screen').forEach(screen => screen.classList.remove('active'));
+  const target = $('#screen-' + name);
+  if (target) target.classList.add('active');
+  $$('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.nav === name));
+  if (name === 'sets') renderSets();
+  if (name === 'banners') renderBanners();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateStats() {
+  const itemCount = state.sets.reduce((sum, set) => sum + set.items.length, 0);
+  $('#statSets').textContent = state.sets.length;
+  $('#statItems').textContent = itemCount;
+  $('#statSessions').textContent = state.history.length;
+  $('#statSeconds').textContent = state.settings.seconds;
+}
+
+function renderAll() {
+  updateStats();
+  renderSets();
+  renderBanners();
+  document.body.classList.toggle('large-text', !!state.settings.largeText);
+}
+
+/* ---------- Sady ---------- */
+function renderSets() {
+  const grid = $('#setsGrid');
+  grid.innerHTML = state.sets.map(set => `
+    <article class="set-card">
+      <div class="set-card-top">
+        <span class="set-type">${esc(set.type)}</span>
+        <div class="set-menu">
+          <button class="icon-mini" data-edit-set="${esc(set.id)}" aria-label="Upravit sadu ${esc(set.title)}"><svg><use href="#i-edit"/></svg></button>
+          <button class="icon-mini" data-delete-set="${esc(set.id)}" aria-label="Smazat sadu ${esc(set.title)}"><svg><use href="#i-trash"/></svg></button>
+        </div>
+      </div>
+      <h3>${esc(set.title)}</h3>
+      <p>${set.items.length ? esc(set.items.slice(0, 3).map(item => item.text).join(' · ')) : 'Sada je zatím prázdná.'}</p>
+      <div class="set-card-bottom">
+        <span class="set-count">${set.items.length} ${itemWord(set.items.length)}</span>
+        <button class="practice-link" data-practice-set="${esc(set.id)}" ${set.items.length ? '' : 'disabled style="opacity:.4"'}>
+          <svg><use href="#i-play"/></svg>Procvičit
+        </button>
+      </div>
+    </article>
+  `).join('');
+  $('#setsEmpty').classList.toggle('hidden', state.sets.length > 0);
+  grid.classList.toggle('hidden', state.sets.length === 0);
+}
+
+function itemWord(count) {
+  if (count === 1) return 'pojem';
+  if (count >= 2 && count <= 4) return 'pojmy';
+  return 'pojmů';
+}
+
+function openSetEditor(setId = null) {
+  const existing = setId ? state.sets.find(set => set.id === setId) : null;
+  currentSet = existing ? JSON.parse(JSON.stringify(existing)) : {
+    id: null, title: '', type: 'Slova', items: []
+  };
+  $('#editorTitleHeading').textContent = existing ? 'Upravit sadu' : 'Nová sada';
+  $('#setTitle').value = currentSet.title;
+  $('#setType').value = currentSet.type;
+  renderEditorItems();
+  showScreen('set-editor');
+}
+
+function renderEditorItems() {
+  const list = $('#itemList');
+  const items = currentSet ? currentSet.items : [];
+  list.innerHTML = items.map(item => `
+    <li class="item-row"><span>${esc(item.text)}</span>
+      <button data-delete-item="${esc(item.id)}" aria-label="Odebrat ${esc(item.text)}"><svg><use href="#i-trash"/></svg></button>
+    </li>
+  `).join('');
+  $('#itemsEmpty').classList.toggle('hidden', items.length > 0);
+  $('#itemCountLabel').textContent = `${items.length} ${itemWord(items.length)}`;
+  const preview = items.length ? items[0].text : 'Váš pojem';
+  $('#previewText').textContent = preview;
+}
+
+function saveSet() {
+  if (!currentSet) return;
+  const title = $('#setTitle').value.trim();
+  const type = $('#setType').value;
+  if (!title) {
+    toast('Zadejte název sady.');
+    $('#setTitle').focus();
+    return;
+  }
+  if (currentSet.id) {
+    const index = state.sets.findIndex(set => set.id === currentSet.id);
+    if (index !== -1) state.sets[index] = { ...currentSet, title, type };
+  } else {
+    currentSet.id = uid('set');
+    currentSet.title = title;
+    currentSet.type = type;
+    state.sets.unshift(currentSet);
+  }
+  saveState();
+  renderAll();
+  toast('Sada byla uložena.');
+  showScreen('sets');
+}
+
+function deleteSet(id) {
+  const set = state.sets.find(s => s.id === id);
+  if (!set) return;
+  if (!confirm(`Opravdu smazat sadu „${set.title}“?`)) return;
+  state.sets = state.sets.filter(s => s.id !== id);
+  saveState();
+  renderAll();
+  toast('Sada byla smazána.');
+}
+
+/* ---------- Bannery ---------- */
+function renderBanners() {
+  const grid = $('#bannersGrid');
+  grid.innerHTML = state.banners.map(banner => {
+    const first = banner.rows[0];
+    return `
+      <article class="banner-card">
+        <div class="banner-mini">
+          <span>${first ? esc(first.time) : '--:--'}</span>
+          <span>${first ? esc(first.destination) : 'Zatím bez odjezdů'}</span>
+          <span>${first && first.gate !== '—' ? 'GATE ' + esc(first.gate) : first ? 'NÁST. ' + esc(first.platform) : ''}</span>
+        </div>
+        <div class="set-card-top">
+          <span class="set-type" style="background:#274443;color:#f3d680">${banner.rows.length} odjezdů</span>
+          <div class="set-menu">
+            <button class="icon-mini" data-edit-banner="${esc(banner.id)}" aria-label="Upravit banner ${esc(banner.title)}"><svg><use href="#i-edit"/></svg></button>
+            <button class="icon-mini" data-delete-banner="${esc(banner.id)}" aria-label="Smazat banner ${esc(banner.title)}"><svg><use href="#i-trash"/></svg></button>
+          </div>
+        </div>
+        <h3>${esc(banner.title)}</h3>
+        <p>Běžící informace pro nácvik čtení v čase.</p>
+        <div class="set-card-bottom">
+          <span class="set-count">${banner.rows.length} ${banner.rows.length === 1 ? 'řádek' : banner.rows.length < 5 ? 'řádky' : 'řádků'}</span>
+          <button class="practice-link" data-practice-banner="${esc(banner.id)}" ${banner.rows.length ? '' : 'disabled style="opacity:.4"'}>
+            <svg><use href="#i-play"/></svg>Spustit
+          </button>
+        </div>
+      </article>
+    `;
+  }).join('');
+  $('#bannersEmpty').classList.toggle('hidden', state.banners.length > 0);
+  grid.classList.toggle('hidden', state.banners.length === 0);
+}
+
+function openBannerEditor(bannerId = null) {
+  const existing = bannerId ? state.banners.find(banner => banner.id === bannerId) : null;
+  currentBanner = existing ? JSON.parse(JSON.stringify(existing)) : { id: null, title: '', rows: [] };
+  $('#bannerEditorHeading').textContent = existing ? 'Upravit banner' : 'Nový banner';
+  $('#bannerTitle').value = currentBanner.title;
+  renderBannerRows();
+  showScreen('banner-editor');
+}
+
+function renderBannerRows() {
+  const rows = currentBanner ? currentBanner.rows : [];
+  $('#rowList').innerHTML = rows.map(row => `
+    <tr>
+      <td><strong>${esc(row.time)}</strong></td>
+      <td>${esc(row.destination)}</td>
+      <td>${esc(row.platform || '—')}</td>
+      <td>${esc(row.gate || '—')}</td>
+      <td><button data-delete-row="${esc(row.id)}" aria-label="Odebrat řádek"><svg><use href="#i-trash"/></svg></button></td>
+    </tr>
+  `).join('');
+  $('#rowsEmpty').classList.toggle('hidden', rows.length > 0);
+  $('#rowCountLabel').textContent = `${rows.length} ${rows.length === 1 ? 'řádek' : rows.length < 5 ? 'řádky' : 'řádků'}`;
+}
+
+function saveBanner() {
+  if (!currentBanner) return;
+  const title = $('#bannerTitle').value.trim();
+  if (!title) {
+    toast('Zadejte název banneru.');
+    $('#bannerTitle').focus();
+    return;
+  }
+  if (currentBanner.id) {
+    const index = state.banners.findIndex(banner => banner.id === currentBanner.id);
+    if (index !== -1) state.banners[index] = { ...currentBanner, title };
+  } else {
+    currentBanner.id = uid('banner');
+    currentBanner.title = title;
+    state.banners.unshift(currentBanner);
+  }
+  saveState();
+  renderBanners();
+  toast('Banner byl uložen.');
+  showScreen('banners');
+}
+
+function deleteBanner(id) {
+  const banner = state.banners.find(b => b.id === id);
+  if (!banner) return;
+  if (!confirm(`Opravdu smazat banner „${banner.title}“?`)) return;
+  state.banners = state.banners.filter(b => b.id !== id);
+  saveState();
+  renderBanners();
+  toast('Banner byl smazán.');
+}
+
+/* ---------- Modální okna ---------- */
+function openModal(title, body, afterMount) {
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = body;
+  $('#modalBackdrop').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  if (afterMount) afterMount();
+}
+
+function closeModal() {
+  $('#modalBackdrop').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+/* ---------- Procvičování karet ---------- */
+function shuffle(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function createFreshQueue(setId, items) {
+  state.lastOrders = state.lastOrders || {};
+  const prev = state.lastOrders[setId] || [];
+  const sameOrder = ids => ids.length === prev.length && ids.every((id, i) => id === prev[i]);
+  let queue = shuffle(items);
+  if (items.length > 1) {
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const ids = queue.map(item => item.id);
+      const firstClash = prev.length && (ids[0] === prev[0] || (items.length > 2 && ids[0] === prev[prev.length - 1]));
+      if (!sameOrder(ids) && !firstClash) break;
+      queue = shuffle(items);
+    }
+  }
+  state.lastOrders[setId] = queue.map(item => item.id);
+  saveState();
+  return queue;
+}
+
+function practiceConfig(setId) {
+  const set = state.sets.find(s => s.id === setId);
+  if (!set || !set.items.length) return;
+  openModal('Nastavení cvičení', `
+    <p>Sada <strong>${esc(set.title)}</strong> má ${set.items.length} ${itemWord(set.items.length)}. Pořadí bude při každém spuštění náhodné.</p>
+    <label class="field"><span>Jak dlouho zůstane karta na obrazovce?</span>
+      <div class="range-row"><input id="secondsRange" type="range" min="1" max="20" value="${state.settings.seconds}"><output id="secondsOutput">${state.settings.seconds} s</output></div>
+    </label>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelPractice">Zrušit</button>
+      <button class="btn btn-primary" id="startPracticeBtn"><svg><use href="#i-play"/></svg>Spustit cvičení</button>
+    </div>
+  `, () => {
+    const range = $('#secondsRange');
+    range.addEventListener('input', () => { $('#secondsOutput').textContent = range.value + ' s'; });
+    $('#cancelPractice').addEventListener('click', closeModal);
+    $('#startPracticeBtn').addEventListener('click', () => {
+      const seconds = Number(range.value);
+      state.settings.seconds = seconds;
+      saveState();
+      updateStats();
+      closeModal();
+      launchPractice(setId, seconds);
+    });
+  });
+}
+
+function launchPractice(setId, seconds) {
+  const set = state.sets.find(s => s.id === setId);
+  if (!set || !set.items.length) return;
+  const queue = createFreshQueue(setId, set.items);
+  practice = {
+    setId, setName: set.title, items: queue, index: 0, seconds,
+    elapsed: 0, paused: false, timer: null, startTs: 0
+  };
+  $('#practiceSetName').textContent = set.title;
+  $('#practiceOverlay').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  $('#practiceBottomDefault').classList.remove('hidden');
+  hideSummary();
+  renderPracticeCard();
+}
+
+function renderPracticeCard() {
+  clearInterval(practice.timer);
+  practice.elapsed = 0;
+  practice.paused = false;
+  $('#pausedBadge').classList.add('hidden');
+  const item = practice.items[practice.index];
+  const word = $('#practiceWord');
+  word.textContent = item.text;
+  word.classList.toggle('long', item.text.length > 34);
+  $('#practiceCounter').textContent = `${practice.index + 1} / ${practice.items.length}`;
+  $('#timerLabel').textContent = `${practice.seconds} ${practice.seconds === 1 ? 'sekunda' : practice.seconds < 5 ? 'sekundy' : 'sekund'}`;
+  const fill = $('#timerFill');
+  fill.style.transition = 'none';
+  fill.style.width = '100%';
+  void fill.offsetWidth;
+  fill.style.transition = `width ${practice.seconds}s linear`;
+  fill.style.width = '0%';
+  $('#prevPractice').disabled = practice.index === 0;
+  $('#nextPractice').innerHTML = practice.index === practice.items.length - 1
+    ? 'Dokončit<svg><use href="#i-check"/></svg>'
+    : 'Další pojem<svg><use href="#i-arrow"/></svg>';
+  practice.startTs = performance.now();
+  practice.timer = setInterval(tickPractice, 80);
+}
+
+function tickPractice() {
+  if (!practice || practice.paused) return;
+  practice.elapsed = performance.now() - practice.startTs;
+  const remaining = Math.max(0, practice.seconds * 1000 - practice.elapsed);
+  $('#timerLabel').textContent = `Zbývá ${(remaining / 1000).toFixed(1).replace('.', ',')} s`;
+  if (remaining <= 0) nextPracticeCard();
+}
+
+function nextPracticeCard() {
+  if (!practice) return;
+  clearInterval(practice.timer);
+  if (practice.index >= practice.items.length - 1) {
+    finishPractice();
+    return;
+  }
+  practice.index++;
+  renderPracticeCard();
+}
+
+function prevPracticeCard() {
+  if (!practice || practice.index === 0) return;
+  practice.index--;
+  renderPracticeCard();
+}
+
+function togglePracticePause() {
+  if (!practice) return;
+  if (practice.paused) {
+    practice.paused = false;
+    practice.startTs = performance.now() - practice.elapsed;
+    practice.timer = setInterval(tickPractice, 80);
+    const fill = $('#timerFill');
+    const remaining = Math.max(0, practice.seconds * 1000 - practice.elapsed);
+    fill.style.transition = `width ${remaining}ms linear`;
+    fill.style.width = '0%';
+    $('#pausedBadge').classList.add('hidden');
+    $('#pausePractice').setAttribute('aria-label', 'Pozastavit');
+  } else {
+    practice.paused = true;
+    clearInterval(practice.timer);
+    const fill = $('#timerFill');
+    const rect = fill.getBoundingClientRect();
+    const track = fill.parentElement.getBoundingClientRect();
+    fill.style.transition = 'none';
+    fill.style.width = Math.max(0, Math.min(100, (rect.width / track.width) * 100)) + '%';
+    $('#pausedBadge').classList.remove('hidden');
+    $('#pausePractice').setAttribute('aria-label', 'Pokračovat');
+  }
+}
+
+function finishPractice() {
+  if (!practice) return;
+  clearInterval(practice.timer);
+  const completed = practice.items.length;
+  state.history.unshift({ date: new Date().toISOString(), type: 'cards', title: practice.setName, count: completed, seconds: practice.seconds });
+  state.history = state.history.slice(0, 100);
+  saveState();
+  updateStats();
+  $('#practiceBody').innerHTML = `
+    <div class="practice-summary">
+      <div class="big-check"><svg><use href="#i-check"/></svg></div>
+      <h2>Hotovo!</h2>
+      <p>Prošli jste celou sadu <strong>${esc(practice.setName)}</strong>.</p>
+      <div class="summary-stats">
+        <div><strong>${completed}</strong><span>pojmů</span></div>
+        <div><strong>${practice.seconds} s</strong><span>na kartu</span></div>
+      </div>
+      <div class="modal-actions" style="justify-content:center">
+        <button class="btn btn-ghost" id="summaryExit">Zpět na sady</button>
+        <button class="btn btn-primary" id="summaryRepeat"><svg><use href="#i-play"/></svg>Opakovat</button>
+      </div>
+    </div>`;
+  $('#practiceBottomDefault').classList.add('hidden');
+  $('#summaryExit').addEventListener('click', exitPractice);
+  $('#summaryRepeat').addEventListener('click', () => {
+    const id = practice.setId;
+    const seconds = practice.seconds;
+    launchPractice(id, seconds);
+  });
+}
+
+function hideSummary() {
+  $('#practiceBody').innerHTML = `
+    <div class="practice-card">
+      <span class="card-kicker">PŘEČTĚTE NAHLAS</span>
+      <div class="practice-word" id="practiceWord">Slovo</div>
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+      <span class="timer-label" id="timerLabel">4 sekundy</span>
+    </div>`;
+  $('#practiceBottomDefault').classList.remove('hidden');
+}
+
+function exitPractice() {
+  if (practice) clearInterval(practice.timer);
+  $('#practiceOverlay').classList.add('hidden');
+  document.body.style.overflow = '';
+  practice = null;
+  showScreen('sets');
+}
+
+/* ---------- Bannery: přehrávání ---------- */
+function bannerConfig(bannerId) {
+  const banner = state.banners.find(b => b.id === bannerId);
+  if (!banner || !banner.rows.length) return;
+  openModal('Spustit banner', `
+    <p>Banner <strong>${esc(banner.title)}</strong> obsahuje ${banner.rows.length} řádků. Text pojede zleva doprava jako na odjezdové tabuli.</p>
+    <label class="field"><span>Rychlost textu</span>
+      <div class="range-row"><input id="bannerSpeedRange" type="range" min="10" max="90" value="${state.settings.speed}"><output id="bannerSpeedOutput">${state.settings.speed}</output></div>
+    </label>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelBanner">Zrušit</button>
+      <button class="btn btn-primary" id="startBannerBtn"><svg><use href="#i-play"/></svg>Spustit banner</button>
+    </div>
+  `, () => {
+    const range = $('#bannerSpeedRange');
+    range.addEventListener('input', () => { $('#bannerSpeedOutput').textContent = range.value; });
+    $('#cancelBanner').addEventListener('click', closeModal);
+    $('#startBannerBtn').addEventListener('click', () => {
+      const speed = Number(range.value);
+      state.settings.speed = speed;
+      saveState();
+      closeModal();
+      launchBanner(banner, speed);
+    });
+  });
+}
+
+function launchBanner(banner, speed) {
+  if (!banner || !banner.rows.length) return;
+  $('#bannerPracticeName').textContent = banner.title;
+  $('#bannerOverlay').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  $('#bannerSpeed').value = speed;
+  $('#speedOutput').textContent = speed;
+  $('#bannerSpeedLabel').textContent = speed + ' px/s';
+  $('#bannerTableWrap').classList.add('hidden');
+  $('#showBannerTable').textContent = 'Zobrazit přehled';
+
+  const unit = banner.rows.map(row => `
+    <span class="board-item">
+      <span class="board-time">${esc(row.time)}</span>
+      <span class="board-dest">${esc(row.destination)}</span>
+      <span class="board-label">NÁSTUPIŠTĚ<b>${esc(row.platform || '—')}</b></span>
+      <span class="board-label">GATE<b>${esc(row.gate || '—')}</b></span>
+      <span class="board-sep">◆</span>
+    </span>`).join('');
+  const track = $('#boardTrack');
+  track.style.paddingLeft = '0';
+  track.innerHTML = unit + unit + unit;
+  const viewport = $('#boardViewport');
+  const unitWidth = track.scrollWidth / 3;
+  bannerPlay = { rows: banner.rows, speed, x: 0, unitWidth, playing: true, raf: null, lastTs: 0 };
+  track.style.transform = `translateX(${bannerPlay.x}px)`;
+  cancelAnimationFrame(bannerPlay.raf);
+  bannerPlay.lastTs = performance.now();
+  bannerPlay.raf = requestAnimationFrame(animateBanner);
+
+  $('#bannerTableWrap').innerHTML = `
+    <table class="banner-table"><thead><tr><th>Čas</th><th>Cíl</th><th>Nástupiště</th><th>Gate</th></tr></thead>
+    <tbody>${banner.rows.map(row => `<tr><td>${esc(row.time)}</td><td>${esc(row.destination)}</td><td>${esc(row.platform || '—')}</td><td>${esc(row.gate || '—')}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function animateBanner(ts) {
+  if (!bannerPlay) return;
+  if (bannerPlay.playing) {
+    const dt = Math.min(60, ts - bannerPlay.lastTs);
+    bannerPlay.x -= (bannerPlay.speed * dt) / 1000;
+    if (bannerPlay.x <= -bannerPlay.unitWidth) {
+      bannerPlay.x += bannerPlay.unitWidth;
+    }
+    $('#boardTrack').style.transform = `translateX(${bannerPlay.x}px)`;
+  }
+  bannerPlay.lastTs = ts;
+  bannerPlay.raf = requestAnimationFrame(animateBanner);
+}
+
+function toggleBannerPause() {
+  if (!bannerPlay) return;
+  bannerPlay.playing = !bannerPlay.playing;
+  bannerPlay.lastTs = performance.now();
+  if (!bannerPlay.playing) {
+    $('#pauseBanner').setAttribute('aria-label', 'Pokračovat');
+    toast('Banner je pozastavený.');
+  }
+}
+
+function restartBanner() {
+  if (!bannerPlay) return;
+  bannerPlay.x = 0;
+  bannerPlay.playing = true;
+  bannerPlay.lastTs = performance.now();
+  $('#boardTrack').style.transform = `translateX(${bannerPlay.x}px)`;
+}
+
+function exitBanner() {
+  if (bannerPlay) cancelAnimationFrame(bannerPlay.raf);
+  bannerPlay = null;
+  $('#bannerOverlay').classList.add('hidden');
+  document.body.style.overflow = '';
+  showScreen('banners');
+}
+
+/* ---------- Nastavení a data ---------- */
+function openSettings() {
+  openModal('Nastavení a data', `
+    <p>Všechna data jsou uložená pouze v tomto prohlížeči a zařízení. Nic se neposílá na internet.</p>
+    <label class="field" style="flex-direction:row;align-items:center;gap:10px;background:#faf8f2;border:1px solid #e7e2d7;border-radius:12px;padding:14px">
+      <input type="checkbox" id="largeTextToggle" style="width:21px;height:21px;min-height:0;accent-color:#0f4c4c" ${state.settings.largeText ? 'checked' : ''}>
+      <span style="font-size:15px;color:#18302f">Větší písmo v celé aplikaci</span>
+    </label>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-top:18px">
+      <button class="btn btn-soft" id="exportDataBtn">Exportovat data do souboru</button>
+      <button class="btn btn-ghost" id="importDataBtn">Importovat data ze souboru</button>
+      <button class="btn btn-ghost" id="resetDataBtn" style="color:#a94d34">Obnovit ukázková data</button>
+    </div>
+    <p style="margin-top:22px;font-size:12px">Čtení+ je pomůcka pro domácí trénink. Nenahrazuje péči logopeda ani neuropsychologa.</p>
+  `, () => {
+    $('#largeTextToggle').addEventListener('change', event => {
+      state.settings.largeText = event.target.checked;
+      document.body.classList.toggle('large-text', state.settings.largeText);
+      saveState();
+    });
+    $('#exportDataBtn').addEventListener('click', exportData);
+    $('#importDataBtn').addEventListener('click', () => $('#importFile').click());
+    $('#resetDataBtn').addEventListener('click', () => {
+      if (!confirm('Opravdu obnovit ukázková data? Vaše současné sady a bannery budou nahrazeny.')) return;
+      state = JSON.parse(JSON.stringify(seedState));
+      saveState();
+      renderAll();
+      closeModal();
+      toast('Ukázková data byla obnovena.');
+    });
+  });
+}
+
+function exportData() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const date = new Date().toISOString().slice(0, 10);
+  link.href = url;
+  link.download = `cteni-plus-${date}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  toast('Data byla exportována.');
+}
+
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(reader.result);
+      if (!Array.isArray(imported.sets) || !Array.isArray(imported.banners)) {
+        throw new Error('Neplatný formát');
+      }
+      state = {
+        sets: imported.sets,
+        banners: imported.banners,
+        history: Array.isArray(imported.history) ? imported.history : [],
+        lastOrders: {},
+        settings: { ...seedState.settings, ...(imported.settings || {}) }
+      };
+      saveState();
+      renderAll();
+      closeModal();
+      toast('Data byla úspěšně importována.');
+    } catch (error) {
+      toast('Soubor se nepodařilo načíst. Vyberte platný export.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- Události ---------- */
+document.addEventListener('click', event => {
+  const nav = event.target.closest('[data-nav]');
+  if (nav) {
+    if (nav.tagName === 'A') event.preventDefault();
+    showScreen(nav.dataset.nav);
+    return;
+  }
+  const editSetBtn = event.target.closest('[data-edit-set]');
+  if (editSetBtn) { openSetEditor(editSetBtn.dataset.editSet); return; }
+  const deleteSetBtn = event.target.closest('[data-delete-set]');
+  if (deleteSetBtn) { deleteSet(deleteSetBtn.dataset.deleteSet); return; }
+  const practiceSetBtn = event.target.closest('[data-practice-set]');
+  if (practiceSetBtn && !practiceSetBtn.disabled) { practiceConfig(practiceSetBtn.dataset.practiceSet); return; }
+  const editBannerBtn = event.target.closest('[data-edit-banner]');
+  if (editBannerBtn) { openBannerEditor(editBannerBtn.dataset.editBanner); return; }
+  const deleteBannerBtn = event.target.closest('[data-delete-banner]');
+  if (deleteBannerBtn) { deleteBanner(deleteBannerBtn.dataset.deleteBanner); return; }
+  const practiceBannerBtn = event.target.closest('[data-practice-banner]');
+  if (practiceBannerBtn && !practiceBannerBtn.disabled) { bannerConfig(practiceBannerBtn.dataset.practiceBanner); return; }
+  const deleteItemBtn = event.target.closest('[data-delete-item]');
+  if (deleteItemBtn && currentSet) {
+    currentSet.items = currentSet.items.filter(item => item.id !== deleteItemBtn.dataset.deleteItem);
+    renderEditorItems();
+    return;
+  }
+  const deleteRowBtn = event.target.closest('[data-delete-row]');
+  if (deleteRowBtn && currentBanner) {
+    currentBanner.rows = currentBanner.rows.filter(row => row.id !== deleteRowBtn.dataset.deleteRow);
+    renderBannerRows();
+  }
+});
+
+$('#newSetBtn').addEventListener('click', () => openSetEditor());
+$('#emptyNewSet').addEventListener('click', () => openSetEditor());
+$('#heroNewSet').addEventListener('click', () => openSetEditor());
+$('#saveSetBtn').addEventListener('click', saveSet);
+$('#setTitle').addEventListener('input', event => {
+  $('#editorTitleHeading').textContent = event.target.value.trim() || (currentSet && currentSet.id ? 'Upravit sadu' : 'Nová sada');
+});
+$('#addItemForm').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!currentSet) return;
+  const input = $('#newItemText');
+  const text = input.value.trim();
+  if (!text) return;
+  currentSet.items.push({ id: uid('item'), text });
+  input.value = '';
+  input.focus();
+  renderEditorItems();
+});
+$('#newItemText').addEventListener('input', event => {
+  if (currentSet) $('#previewText').textContent = event.target.value.trim() || (currentSet.items[0]?.text || 'Váš pojem');
+});
+
+$('#newBannerBtn').addEventListener('click', () => openBannerEditor());
+$('#emptyNewBanner').addEventListener('click', () => openBannerEditor());
+$('#saveBannerBtn').addEventListener('click', saveBanner);
+$('#addRowForm').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!currentBanner) return;
+  const time = $('#rowTime').value.trim();
+  const destination = $('#rowDestination').value.trim();
+  if (!time || !destination) return;
+  currentBanner.rows.push({
+    id: uid('row'), time, destination,
+    platform: $('#rowPlatform').value.trim() || '—',
+    gate: $('#rowGate').value.trim() || '—'
+  });
+  $('#rowTime').value = '';
+  $('#rowDestination').value = '';
+  $('#rowPlatform').value = '';
+  $('#rowGate').value = '';
+  $('#rowTime').focus();
+  renderBannerRows();
+});
+$('#loadBannerExample').addEventListener('click', () => {
+  if (!currentBanner) return;
+  currentBanner.rows.push(
+    { id: uid('row'), time: '16:20', destination: 'Brno hlavní nádraží', platform: '3', gate: '—' },
+    { id: uid('row'), time: '16:45', destination: 'Ostrava hlavní nádraží', platform: '1', gate: '—' },
+    { id: uid('row'), time: '17:10', destination: 'Olomouc hlavní nádraží', platform: '4', gate: '—' }
+  );
+  renderBannerRows();
+  toast('Byly vloženy tři ukázkové odjezdy.');
+});
+
+$('#modalClose').addEventListener('click', closeModal);
+$('#modalBackdrop').addEventListener('click', event => { if (event.target === $('#modalBackdrop')) closeModal(); });
+$('#openSettings').addEventListener('click', openSettings);
+
+$('#exitPractice').addEventListener('click', exitPractice);
+$('#pausePractice').addEventListener('click', togglePracticePause);
+$('#nextPractice').addEventListener('click', nextPracticeCard);
+$('#prevPractice').addEventListener('click', prevPracticeCard);
+
+$('#exitBanner').addEventListener('click', exitBanner);
+$('#pauseBanner').addEventListener('click', toggleBannerPause);
+$('#restartBanner').addEventListener('click', restartBanner);
+$('#bannerSpeed').addEventListener('input', event => {
+  const speed = Number(event.target.value);
+  $('#speedOutput').textContent = speed;
+  $('#bannerSpeedLabel').textContent = speed + ' px/s';
+  if (bannerPlay) bannerPlay.speed = speed;
+});
+$('#showBannerTable').addEventListener('click', () => {
+  const wrap = $('#bannerTableWrap');
+  const hidden = wrap.classList.toggle('hidden');
+  $('#showBannerTable').textContent = hidden ? 'Zobrazit přehled' : 'Skrýt přehled';
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    if (!$('#modalBackdrop').classList.contains('hidden')) closeModal();
+    else if (!$('#practiceOverlay').classList.contains('hidden')) exitPractice();
+    else if (!$('#bannerOverlay').classList.contains('hidden')) exitBanner();
+  }
+  if (!$('#practiceOverlay').classList.contains('hidden') && practice) {
+    if (event.key === ' ' || event.key === 'Spacebar') {
+      event.preventDefault();
+      togglePracticePause();
+    }
+    if (event.key === 'ArrowRight') nextPracticeCard();
+    if (event.key === 'ArrowLeft') prevPracticeCard();
+  }
+  if (!$('#bannerOverlay').classList.contains('hidden') && bannerPlay) {
+    if (event.key === ' ' || event.key === 'Spacebar') {
+      event.preventDefault();
+      toggleBannerPause();
+    }
+  }
+});
+
+const importInput = document.createElement('input');
+importInput.type = 'file';
+importInput.accept = '.json,application/json';
+importInput.id = 'importFile';
+importInput.style.display = 'none';
+importInput.addEventListener('change', event => {
+  const file = event.target.files[0];
+  if (file) importData(file);
+  event.target.value = '';
+});
+document.body.appendChild(importInput);
+
+renderAll();
+showScreen('home');
+
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+</script>
+</body>
+</html>
